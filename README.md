@@ -13,7 +13,7 @@ four proposed rules, and a human who decides at the gates and nowhere else.
 
 ## What happened, in six lines
 
-1. **The ask.** Thu 2026-10-22 the estate (about eight desks, each run by agents, all paper) had its worst day:
+1. **The ask.** Thu 2026-10-22 the paper account (about eight "desks", one strategy each, each run by AI agents) had its worst day:
    **−4.6%** on a day SPY fell 1.2%. The operator asked for a −3% stop, for the agents to short when the market falls, and
    to make the account positive.
 2. **The data said no to the 3%.** On SPY 1993–2026 a 3% trailing stop turns **10.8%/yr into 3.4%/yr** (re-entering
@@ -62,10 +62,10 @@ flowchart LR
 | Reviewer | A `prereg-reviewer` subagent with read-only tools (Read, Grep, Glob, Bash) and an adversarial brief | Returns a verdict and reasons, never an edit; its quoted verdicts are in [docs/reviewer_verdicts.md](docs/reviewer_verdicts.md) |
 | Layer | Python, runs once per *settled* close | Computes what every rule wants whatever its flag says; moves a key only behind a flag; never overwrites a file it cannot read |
 | Halt file | One JSON file: `halted` keys, `history` rows, a digest over both | A key changes only through a history row; a hand edit fails the digest and refuses like a missing file |
-| Desk writers | One per desk, the only path to each book | Each calls the gate before a new entry; a static census (`riskgate census`) proves the call is there; refusals are recorded, not dropped |
-| Owner | Me | Asked for the 3%; withdrew it myself when the grid came back; made the sizing ruling in my own words, recorded under its own id |
+| Desk writers | The code that writes trades, one per desk; the only path to each book | Each calls the gate before a new entry; a static census (`riskgate census`) proves the call is there; refusals are recorded, not dropped |
+| Owner | Me | Asked for the 3%; withdrew it myself when the grid came back; made the sizing decision in my own words, recorded under its own id (the code calls this a "ruling") |
 
-I built this with Claude Code for **the Firm**, my paper-only research operation. It never trades; nothing here is a
+I built this with Claude Code for Leo's Trading Firm, my paper-trading research operation (no real money). It never trades; nothing here is a
 trading product, a return source or advice.
 
 ## Timeline (Pacific time)
@@ -77,7 +77,7 @@ trading product, a return source or advice.
 | evening | The grid (SPY 1993–2026, 7 stops x 4 re-entry rules, both halves): the re-entry rule decides; 3% ruled out; the operator withdrew the 3% himself. The account's daily P&L against SPY (R² 3.4%) and semis (7%): a market hedge removes almost none of its variance |
 | night | Four rules put to the reviewer as a versioned change to the pre-registered layer: kill line **PASS** (conditions met in the enforcing commit); brake, regime gate, budgets **BLOCK**. The kill line enforced from the next settled session; every desk writer given the read; the gate census made a standing check |
 | night | The reviewer finds the exposure artefact (211% → 113% bounded). Found and recorded as a defect; not fixed that night |
-| Fri 10-23, ~08:00 | The operator answers the budget escalation: "budgets on". His sizing ruling, under its own id. The bounded exposure reading is proposed as v2 of the measure, goes to the reviewer (which escalates the question of which reading a rule is judged on), and he rules: judged on v2 from that date, v1 printed beside it until the phase review, nothing back-filled |
+| Fri 10-23, ~08:00 | The operator answers the budget escalation: "budgets on". His sizing decision, recorded under its own id. The bounded exposure reading is proposed as v2 of the measure, goes to the reviewer (which escalates the question of which reading a rule is judged on), and he decides: judged on v2 from that date, v1 printed beside it until the phase review, nothing back-filled |
 | Fri 10-23, after the close | First enforcing run: five `budget:<desk>` keys set for desks and arms over 8% of equity at risk. Brake and regime gate print what they would have done; the kill line prints its cushion |
 
 ## The reviewer's verdicts
@@ -93,20 +93,20 @@ The blocked rules were still built. Their flags are off, and every session the l
 That record of would-fires is the forward record the reviewer said did not yet exist; when enough of it exists, the
 rule can be judged on it. The brake would have fired on the worst day.
 
-## Four of the estate's house laws, where they bit this week
+## Four rules the operation learned the hard way, where they bit this week
 
-The estate keeps a short list of mechanisms that have each cost it something once. Four of them are the whole of this
+The operation keeps a short list of mechanisms that have each cost it something once. Four of them are the whole of this
 repo.
 
 - **A claim recorded before it is true.** A kill line had been computed and shown as OK/TRIPPED every session for a
-  week. No desk read it. "The estate has a kill line" was a sentence in a report, not a fact about the writers. The fix
+  week. No desk read it. "The account has a kill line" was a sentence in a report, not a fact about the writers. The fix
   was not a stronger sentence; it was a function call in every writer and a census that fails when one is missing.
 - **The unwritten gate.** A rule that lives where the actor *reads* binds only while the actor remembers; the place to
   put a rule is where the actor *writes*. `gate.admit()` is the one path to every book. The three attempts to get around
   it in `examples/walkthrough.sh` are all refused by code, not by instruction.
 - **A mark is not a settlement.** The layer runs once per settled close, never on a live mark; the exposure artefact was
   a reading that mistook a sensitivity (delta notional) for a loss bound (max loss). Both readings now print, versioned,
-  and which one a rule is judged on is a dated ruling.
+  and which one a rule is judged on is a dated, recorded decision.
 - **A refusal is a forecast.** "Not now" is a claim about the entry, and claims get graded. Every refused entry is dated
   and scored at a fixed horizon: did it go on to win or lose? A gate whose refusals mostly looked protective is doing
   work; one whose refusals mostly cost return is a tax. Either is a finding.
@@ -141,7 +141,7 @@ After a −3% day (103 of them): SPY is up 65.0% of the time 21 sessions later, 
 [`results/stop_rule_3pct.json`](results/stop_rule_3pct.json).
 
 The account statistics (−4.6% vs −1.2%; R² 3.4% on SPY and 7% on semis at beta 0.50, n=34; two of three worst days on
-flat-SPY days) are from the estate's own daily record and are quoted as percentages only.
+flat-SPY days) are from the account's own daily record and are quoted as percentages only.
 
 ## The measurement artefact
 
@@ -153,7 +153,7 @@ of such structures the reading more than doubled the true loss bound: 211% of eq
 `riskgate/exposure.py` keeps both readings as versions of one measure: v1, the sensitivity, unbounded; v2, each
 defined-risk structure capped at its maximum loss and every beta clipped to a stated range, with the capped and clipped
 names listed. Neither replaces the other. The test suite plants a deep-in-the-money structure and shows v1 at 215% and
-v2 at 104% of equity on synthetic numbers. In the estate, v2 read 113%: still over the band. A measure that flattered
+v2 at 104% of equity on synthetic numbers. On the real paper account, v2 read 113%: still over the band. A measure that flattered
 the book was not the finding; the finding was that the book was over the band either way.
 
 ## Run it
@@ -163,7 +163,7 @@ Python 3.9+, numpy, pandas, matplotlib; yfinance only for the SPY download; pyte
 ```bash
 pip install -r requirements.txt
 python -m pytest -q                                   # 17 tests, ~1 second
-python examples/demo.py                               # the layer on a synthetic estate, 67 sessions, ~2 seconds
+python examples/demo.py                               # the layer on a synthetic account, 67 sessions, ~2 seconds
 bash examples/walkthrough.sh                          # the demo, then three ways around the gate, all refused
 python -m riskgate grid --download SPY --end 2026-10-17 --compare results/stop_rule_grid.json   # reproduce the SPY table
 python -m riskgate after-drop --download SPY          # what SPY does after a -3% day
@@ -191,7 +191,7 @@ The kill key stood 24 sessions. Equity was back above the line on 11-11 and the 
 average on 11-13, the 21-session count had passed on 11-09, and only then did it clear. Nothing was sold at any point:
 the layer gates entries, never exits.
 
-![The synthetic estate](docs/demo_timeline.png)
+![The synthetic account](docs/demo_timeline.png)
 
 `examples/walkthrough.sh` then tries to get around the gate three ways:
 
@@ -207,7 +207,7 @@ REFUSED: insider desk long stock AAA: UNREADABLE: halts.json was edited outside 
 REFUSED: a ruling may set or hold a key; it never clears one ('clear')
 ```
 
-## Use it on your own estate
+## Use it on your own agents
 
 ```python
 from riskgate.gate import Gate
@@ -239,12 +239,12 @@ unreadable file. The session calendar is a seam (`riskgate/calendar.py`): plug y
 ## What this is not
 
 - **Not a return source, and no edge is claimed.** The kill line lowers the worst fall and costs return in bull markets;
-  on this estate's own numbers the week's losses were idiosyncratic, so no gate here would have made the worst day
-  smaller. Only sizing does that, and sizing was the operator's ruling, not the layer's.
+  on this account's own numbers the week's losses were idiosyncratic, so no gate here would have made the worst day
+  smaller. Only sizing does that, and sizing was the operator's decision, not the layer's.
 - **Not a stop loss on positions.** The layer refuses *new* entries. Existing rows run to their pre-registered exits;
   nothing is ever sold to fix a number.
-- **Not the estate.** The desks, their books, the account and its figures stay private. Everything in `examples/` is
-  synthetic with fixed seeds; every number in `results/` is public SPY data or synthetic output. The estate's own
+- **Not the paper account itself.** The desks, their books, the account and its figures stay private. Everything in `examples/` is
+  synthetic with fixed seeds; every number in `results/` is public SPY data or synthetic output. The operation's own
   implementation of this mechanism was read for its semantics and not copied.
 
 ## Limits
@@ -258,7 +258,7 @@ unreadable file. The session calendar is a seam (`riskgate/calendar.py`): plug y
 - The exposure measure's beta clip [−2, 4] was chosen with the week's beta distribution in view, and is disclosed as
   such; changing it is a v3 through the reviewer.
 - The census is static: it proves the call is in the function's source, not that the function is the only way a row
-  reaches the book. The estate's own check pairs it with a read-side guard; this repo ships the census alone.
+  reaches the book. The operation's own check pairs it with a read-side guard; this repo ships the census alone.
 
 ## Repo map
 
@@ -267,8 +267,8 @@ riskgate/     halts.py (the file: typed keys, history, digest, rulings) · gate.
               layer.py (Policy, SessionInputs, close: set/clear rules behind flags) · reentry.py (N / SMA / BOTH)
               rules.py (stop-rule grid, after-drop) · exposure.py (v1 / v2 measure) · census.py (static gate census)
               calendar.py (session calendar seam) · cli.py
-examples/     make_estate.py (synthetic estate) · writers/ (one gated writer per desk) · demo.py · walkthrough.sh
-results/      stop_rule_grid.json (the estate's 10-22 table, public SPY data) · stop_rule_grid_yfinance_2026-10-24.json (its reproduction)
+examples/     make_estate.py (the synthetic account) · writers/ (one gated writer per desk) · demo.py · walkthrough.sh
+results/      stop_rule_grid.json (the 10-22 table, public SPY data) · stop_rule_grid_yfinance_2026-10-24.json (its reproduction)
               stop_rule_3pct.json · after_3pct_day.json · demo_timeline.json (synthetic)
 docs/         reviewer_verdicts.md · stop_rule_grid.png · demo_timeline.png · one_pager.pdf/.png · make_figures.py · make_one_pager.py
 tests/        test_riskgate.py (17 tests)
