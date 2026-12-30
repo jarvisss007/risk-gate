@@ -2,12 +2,12 @@
 
 [![ci](https://github.com/jarvisss007/risk-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/jarvisss007/risk-gate/actions/workflows/ci.yml)
 
-**A risk layer the agents cannot talk their way around.**
-After the worst day of a paper-only research estate run by AI agents, its operator asked for a stop loss, for shorts
-when the market falls, and for the agents to "make it positive". The data said no to the first, no to the second and
-cannot do the third. What got built instead is here: one halt file that every desk's writer must read before a new
-entry, keys that set and clear by rules written down in advance, a reviewer agent that blocked three of four proposed
-rules, and a human who decides at the gates and nowhere else.
+**A risk rule for AI agents, enforced in code, not in the prompt.**
+After the worst day of a paper-trading account run by AI agents (no real money), its operator asked for a stop loss, for
+shorts when the market falls, and for the agents to "make it positive". The data said no to the first, no to the second
+and cannot do the third. What got built instead is here: one halt file that every agent that writes a trade must read
+before a new entry, halt keys that set and clear by rules written down in advance, a reviewer agent that blocked three of
+four proposed rules, and a human who decides at the gates and nowhere else.
 
 ![SPY 1993-2026: a trailing stop at 5-25%, four re-entry rules](docs/stop_rule_grid.png)
 
